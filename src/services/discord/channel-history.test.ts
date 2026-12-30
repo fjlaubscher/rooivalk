@@ -6,11 +6,7 @@ import {
   CHANNEL_HISTORY_DEFAULT_LIMIT,
 } from '../../constants.ts';
 import { createMockMessage } from '../../test-utils/createMockMessage.ts';
-import {
-  clampHistoryLimit,
-  readChannelHistory,
-  resolveChannelHistorySettings,
-} from './channel-history.ts';
+import { clampHistoryLimit, readChannelHistory } from './channel-history.ts';
 
 const HISTORY_PERMS = {
   has: (bits: bigint[]) =>
@@ -104,46 +100,16 @@ function guildTrigger(
   });
 }
 
-describe('resolveChannelHistorySettings', () => {
-  it('enables history with the global cap when no profile matches', () => {
-    expect(resolveChannelHistorySettings(undefined)).toEqual({
-      enabled: true,
-      maxMessages: 100,
-    });
-  });
-
-  it('disables history when the matching profile sets readHistory false', () => {
-    expect(
-      resolveChannelHistorySettings({
-        name: 'field-hospital',
-        channelId: '1',
-        readHistory: false,
-      }),
-    ).toEqual({ enabled: false, maxMessages: 100 });
-  });
-
-  it('uses a profile historyLimit as the per-call cap', () => {
-    expect(
-      resolveChannelHistorySettings({
-        name: 'apps',
-        channelId: '1',
-        readHistory: true,
-        historyLimit: 25,
-      }),
-    ).toEqual({ enabled: true, maxMessages: 25 });
-  });
-});
-
 describe('clampHistoryLimit', () => {
   it('defaults when the model omits a usable limit', () => {
-    expect(clampHistoryLimit(null, 100)).toBe(CHANNEL_HISTORY_DEFAULT_LIMIT);
-    expect(clampHistoryLimit('50', 100)).toBe(CHANNEL_HISTORY_DEFAULT_LIMIT);
+    expect(clampHistoryLimit(null)).toBe(CHANNEL_HISTORY_DEFAULT_LIMIT);
+    expect(clampHistoryLimit('50')).toBe(CHANNEL_HISTORY_DEFAULT_LIMIT);
   });
 
-  it('clamps to the channel cap and to at least 1', () => {
-    expect(clampHistoryLimit(100, 25)).toBe(25);
-    expect(clampHistoryLimit(0, 100)).toBe(1);
-    expect(clampHistoryLimit(12.9, 100)).toBe(12);
+  it('clamps to the global cap and to at least 1', () => {
+    expect(clampHistoryLimit(250)).toBe(100);
+    expect(clampHistoryLimit(0)).toBe(1);
+    expect(clampHistoryLimit(12.9)).toBe(12);
   });
 });
 
@@ -176,7 +142,6 @@ describe('readChannelHistory', () => {
     const result = await readChannelHistory(trigger, {
       limit: 2,
       before: null,
-      maxMessages: 100,
     });
 
     expect(trigger.channel.messages.fetch).toHaveBeenCalledWith({
@@ -214,7 +179,6 @@ describe('readChannelHistory', () => {
     const result = await readChannelHistory(trigger, {
       limit: 1,
       before: null,
-      maxMessages: 100,
     });
 
     if ('error' in result) throw new Error('expected history');
@@ -230,7 +194,6 @@ describe('readChannelHistory', () => {
     await readChannelHistory(trigger, {
       limit: 10,
       before: '111111111111111111',
-      maxMessages: 100,
     });
 
     expect(trigger.channel.messages.fetch).toHaveBeenCalledWith({
@@ -247,7 +210,6 @@ describe('readChannelHistory', () => {
     const result = await readChannelHistory(trigger, {
       limit: 10,
       before: null,
-      maxMessages: 100,
     });
 
     expect(result).toEqual({
@@ -265,7 +227,6 @@ describe('readChannelHistory', () => {
     const result = await readChannelHistory(trigger, {
       limit: 10,
       before: null,
-      maxMessages: 100,
     });
 
     expect(result).toEqual({
@@ -281,7 +242,6 @@ describe('readChannelHistory', () => {
     const result = await readChannelHistory(trigger, {
       limit: 10,
       before: 'not-a-snowflake',
-      maxMessages: 100,
     });
 
     expect(result).toEqual({
@@ -309,7 +269,6 @@ describe('readChannelHistory', () => {
     const result = await readChannelHistory(trigger, {
       limit: 5,
       before: null,
-      maxMessages: 100,
     });
 
     if ('error' in result) throw new Error('expected history');

@@ -312,31 +312,29 @@ describe('buildToolExecutor lookup_spotify', () => {
 });
 
 describe('buildToolExecutor read_channel_history', () => {
-  it('returns a disabled error without fetching when the profile turns history off', async () => {
-    const fetch = vi.fn();
+  it('is available without any profile history settings', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Map());
     const message = createMockMessage({
+      id: '999999999999999999',
+      guild: null,
+      member: null,
       channel: {
-        id: 'test-channel-id',
+        id: 'dm-channel',
+        isThread: () => false,
+        isDMBased: () => true,
+        isTextBased: () => true,
         messages: { fetch },
-        isThread: vi.fn().mockReturnValue(false),
       },
     });
-    const execute = buildToolExecutor(
-      buildContext({
-        message,
-        channelHistory: { enabled: false, maxMessages: 100 },
-      }),
-    );
+    const execute = buildToolExecutor(buildContext({ message }));
 
     const result = await execute(TOOL_NAMES.READ_CHANNEL_HISTORY, {
-      limit: 100,
+      limit: 10,
       before: null,
     });
 
-    expect(fetch).not.toHaveBeenCalled();
-    expect(JSON.parse(result.output)).toEqual({
-      error: 'Channel history reading is disabled in this channel.',
-    });
+    expect(fetch).toHaveBeenCalled();
+    expect(JSON.parse(result.output).returned).toBe(0);
   });
 });
 

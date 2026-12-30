@@ -23,14 +23,12 @@ A profile is skipped (with a warning) when its instructions file is missing. Ski
 
 Channel-specific behaviour is declarative config, not code. Profiles live in `config/profiles.json` (deployment-specific, gitignored; see `config/profiles.example.json`). Each profile is a [`Profile`](../../types.ts):
 
-| Field          | Required | Meaning                                                         |
-| -------------- | -------- | --------------------------------------------------------------- |
-| `name`         | yes      | Label, service map key, and instructions file basename          |
-| `channelId`    | yes      | Channel the profile applies to (threads inherit via `parentId`) |
-| `roleId`       | no       | When set, the message author must hold this role to match       |
-| `model`        | no       | Model override; falls back to `OPENAI_MODEL`                    |
-| `readHistory`  | no       | When `false`, disables `read_channel_history` in this channel   |
-| `historyLimit` | no       | Per-call cap for `read_channel_history` (1–100)                 |
+| Field       | Required | Meaning                                                         |
+| ----------- | -------- | --------------------------------------------------------------- |
+| `name`      | yes      | Label, service map key, and instructions file basename          |
+| `channelId` | yes      | Channel the profile applies to (threads inherit via `parentId`) |
+| `roleId`    | no       | When set, the message author must hold this role to match       |
+| `model`     | no       | Model override; falls back to `OPENAI_MODEL`                    |
 
 A profile's instructions are loaded from `config/profiles/<name>.md`, resolved from its `name`. Adding a behaviour is two files and no code: a profile entry plus its `config/profiles/<name>.md` instructions (see `config/profiles/example.md`). The field-hospital behaviour is one such profile — an OpenAI profile with its own model override and a `field-hospital.md` instructions file.
 
@@ -50,7 +48,7 @@ When adding a new tool:
 2. Add the tool definition to `src/services/openai/tools.ts`
 3. Handle the name in `src/services/rooivalk/tool-executor.ts`
 
-`read_channel_history` lets the model fetch recent messages from the channel or thread the triggering mention was sent in. It never accepts a channel id. Guild reads require View Channel + Read Message History for both the requester and the bot. Caps, truncation, and pagination live in `src/services/discord/channel-history.ts`. A matching profile can disable the tool (`readHistory: false`) or lower the cap (`historyLimit`).
+`read_channel_history` is a global tool: it is available whenever Rooivalk is mentioned, in any channel or thread, for any user or profile. It lets the model fetch recent messages from the channel or thread the triggering mention was sent in. It never accepts a channel id. Guild reads require View Channel + Read Message History for both the requester and the bot. Caps, truncation, and pagination live in `src/services/discord/channel-history.ts`.
 
 ## MOTD Image Prompt
 

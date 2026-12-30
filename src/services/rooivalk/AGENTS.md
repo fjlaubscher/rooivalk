@@ -20,7 +20,7 @@ The RooivalkService contains the core business logic for the bot. It processes m
 - Determines when to process messages based on mentions, replies to bot, or thread ownership
 - Processes message content and prepares appropriate responses
 - Integrates contextual information (weather, events, etc.)
-- Dispatches `read_channel_history` with the matching profile's history settings so the model can inspect recent messages in the current channel
+- Dispatches `read_channel_history` so the model can inspect recent messages in the current channel
 
 ### Thread Handling
 

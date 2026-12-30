@@ -56,6 +56,7 @@ describe('tool description requirements', () => {
   it('keeps channel-history scope, pagination, and read-only rules', () => {
     const description = descriptionFor(TOOL_NAMES.READ_CHANNEL_HISTORY);
     expect(description).toContain('current Discord channel or thread');
+    expect(description).toContain('Always available');
     expect(description).toContain('you cannot target another channel');
     expect(description).toContain('jump URLs');
     expect(description).toContain('does not delete or moderate');

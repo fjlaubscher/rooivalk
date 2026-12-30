@@ -14,7 +14,6 @@ import {
   CHANNEL_HISTORY_MAX_EMBEDS,
   CHANNEL_HISTORY_MAX_LIMIT,
 } from '../../constants.ts';
-import type { Profile } from '../../types.ts';
 
 const SNOWFLAKE = /^\d{17,20}$/;
 
@@ -25,11 +24,6 @@ const HISTORY_PERMISSIONS = [
   PermissionFlagsBits.ViewChannel,
   PermissionFlagsBits.ReadMessageHistory,
 ] as const;
-
-export type ChannelHistorySettings = {
-  enabled: boolean;
-  maxMessages: number;
-};
 
 export type ChannelHistoryMessage = {
   id: string;
@@ -64,34 +58,14 @@ export type ChannelHistoryError = {
   error: string;
 };
 
-/**
- * History reading is on unless a matching profile sets `readHistory: false`.
- * `historyLimit` on that profile caps how many messages one call may return.
- */
-export const resolveChannelHistorySettings = (
-  profile: Profile | undefined,
-): ChannelHistorySettings => {
-  const rawLimit = profile?.historyLimit ?? CHANNEL_HISTORY_MAX_LIMIT;
-  const maxMessages = Math.min(
-    CHANNEL_HISTORY_MAX_LIMIT,
-    Math.max(1, Math.trunc(rawLimit)),
-  );
-
-  return {
-    enabled: profile?.readHistory !== false,
-    maxMessages,
-  };
-};
-
-export const clampHistoryLimit = (
-  requested: unknown,
-  maxMessages: number,
-): number => {
-  const fallback = Math.min(CHANNEL_HISTORY_DEFAULT_LIMIT, maxMessages);
+export const clampHistoryLimit = (requested: unknown): number => {
   if (typeof requested !== 'number' || !Number.isFinite(requested)) {
-    return fallback;
+    return CHANNEL_HISTORY_DEFAULT_LIMIT;
   }
-  return Math.min(maxMessages, Math.max(1, Math.trunc(requested)));
+  return Math.min(
+    CHANNEL_HISTORY_MAX_LIMIT,
+    Math.max(1, Math.trunc(requested)),
+  );
 };
 
 const jumpUrl = (message: Message): string => {
@@ -202,7 +176,6 @@ export const readChannelHistory = async (
   options: {
     limit: unknown;
     before: unknown;
-    maxMessages: number;
   },
 ): Promise<ChannelHistoryResult | ChannelHistoryError> => {
   const channel = trigger.channel;
@@ -236,7 +209,7 @@ export const readChannelHistory = async (
     }
   }
 
-  const limit = clampHistoryLimit(options.limit, options.maxMessages);
+  const limit = clampHistoryLimit(options.limit);
   const before =
     typeof options.before === 'string' && SNOWFLAKE.test(options.before)
       ? options.before

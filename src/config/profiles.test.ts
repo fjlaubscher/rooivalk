@@ -37,26 +37,8 @@ describe('parseProfile', () => {
     ['a missing channelId', { name: 'a' }],
     ['a non-string roleId', { name: 'a', channelId: '1', roleId: 7 }],
     ['a non-string model', { name: 'a', channelId: '1', model: 5 }],
-    [
-      'a non-boolean readHistory',
-      { name: 'a', channelId: '1', readHistory: 'yes' },
-    ],
-    [
-      'a historyLimit outside 1-100',
-      { name: 'a', channelId: '1', historyLimit: 0 },
-    ],
   ])('drops %s (returns null)', (_label, entry) => {
     expect(parseProfile(entry, 0)).toBeNull();
-  });
-
-  it('accepts optional history settings', () => {
-    const profile = {
-      name: 'apps',
-      channelId: '1',
-      readHistory: true,
-      historyLimit: 100,
-    };
-    expect(parseProfile(profile, 0)).toEqual(profile);
   });
 });
 

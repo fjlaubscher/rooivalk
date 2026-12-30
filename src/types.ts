@@ -35,16 +35,6 @@ export type Profile = {
   roleId?: string;
   /** Optional model override; falls back to `OPENAI_MODEL`. */
   model?: string;
-  /**
-   * When `false`, the `read_channel_history` tool is disabled in this
-   * profile's channel. Omitted or `true` leaves history reading enabled.
-   */
-  readHistory?: boolean;
-  /**
-   * Per-call cap for `read_channel_history` in this profile's channel
-   * (1–100). Falls back to `CHANNEL_HISTORY_MAX_LIMIT` when omitted.
-   */
-  historyLimit?: number;
 };
 
 /** Picks the system instructions for a request from the in-memory config. */

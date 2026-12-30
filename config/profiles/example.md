@@ -8,8 +8,3 @@ rules for that channel.
 
 The same template tokens as the default instructions are available:
 `{{VERSION}}` (current firmware) and `{{CURRENT_DATE}}` (today's date).
-
-Optional profile fields `readHistory` and `historyLimit` control the
-`read_channel_history` tool in that channel. History reading is enabled unless
-`readHistory` is `false`. When users ask about recent posts in the channel,
-tell the model to call `read_channel_history` rather than guessing.

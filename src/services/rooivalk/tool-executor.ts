@@ -1,15 +1,11 @@
 import type { Message, ThreadChannel } from 'discord.js';
 
-import { CHANNEL_HISTORY_MAX_LIMIT } from '../../constants.ts';
 import { runBash } from '../bash/index.ts';
 import { TOOL_NAMES } from '../chat/tool-names.ts';
 import type { ImageService } from '../chat/index.ts';
 import { QUERY_SQLITE_SCHEMA } from '../openai/tools.ts';
 import { validateQuerySql } from './query-sqlite-guard.ts';
-import {
-  readChannelHistory,
-  type ChannelHistorySettings,
-} from '../discord/channel-history.ts';
+import { readChannelHistory } from '../discord/channel-history.ts';
 import type DiscordService from '../discord/index.ts';
 import type MemoryService from '../memory/index.ts';
 import type { MemoryKind } from '../memory/index.ts';
@@ -45,11 +41,6 @@ export type ToolExecutorContext = {
    * means no bypass — only guild roles grant restricted tools.
    */
   allowedUserIds?: string[];
-  /**
-   * Whether `read_channel_history` may run for this turn, and the per-call
-   * message cap. Defaults to enabled with the global max when omitted.
-   */
-  channelHistory?: ChannelHistorySettings;
 };
 
 function errorOutput(err: unknown): ToolExecutionResult {
@@ -346,23 +337,10 @@ export function buildToolExecutor(ctx: ToolExecutorContext): ToolExecutor {
         };
       }
       case TOOL_NAMES.READ_CHANNEL_HISTORY: {
-        const settings = ctx.channelHistory ?? {
-          enabled: true,
-          maxMessages: CHANNEL_HISTORY_MAX_LIMIT,
-        };
-        if (!settings.enabled) {
-          return {
-            output: JSON.stringify({
-              error: 'Channel history reading is disabled in this channel.',
-            }),
-          };
-        }
-
         try {
           const result = await readChannelHistory(message, {
             limit: args.limit,
             before: args.before,
-            maxMessages: settings.maxMessages,
           });
           return { output: JSON.stringify(result) };
         } catch (err) {

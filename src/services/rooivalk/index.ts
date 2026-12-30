@@ -57,7 +57,6 @@ import {
   summarizeEmbeds,
   truncateForPrompt,
 } from './helpers.ts';
-import { resolveChannelHistorySettings } from '../discord/channel-history.ts';
 import { buildToolExecutor } from './tool-executor.ts';
 import type { ToolExecutor } from '../../types.ts';
 
@@ -605,9 +604,6 @@ class Rooivalk {
       createThread: (msg, name) => this.createRooivalkThread(msg, name),
       toolRoles: this._config.toolRoles,
       allowedUserIds: this._allowedUserIds,
-      channelHistory: resolveChannelHistorySettings(
-        matchProfile(message, this._config.profiles),
-      ),
     });
   }
 
