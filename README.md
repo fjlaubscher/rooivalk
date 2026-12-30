@@ -12,7 +12,7 @@ A Discord bot powered by OpenAI. Responds to mentions and replies, threads its o
 - **Image generation** via OpenAI `gpt-image-1`, exposed as a slash command and as the `generate_image` function tool so the model can produce images inline.
 - **Threads**: replying to a bot message auto-creates a thread; the bot responds to everything inside threads it owns.
 - **Per-user memory** in SQLite — the model can `remember`, `recall`, and `forget` facts. Capped preference set is injected on every turn.
-- **Tools**: weather (Yr.no), Steam store lookups, ad-hoc SQLite querying of the bot's own data, sandboxed `run_bash` for log/source inspection, server-event lookup.
+- **Tools**: weather (Yr.no), Steam store lookups, ad-hoc SQLite querying of the bot's own data, sandboxed `run_bash` for log/source inspection, server-event lookup, and `read_channel_history` so a mention can ask about recent messages in the current channel or thread.
 - **Daily MOTD** with AI-generated city artwork; Peapix (Bing image of the day) as a fallback.
 - **Hot-reloadable config** — edit `config/*.md` or `config/tool-roles.json` and changes take effect without redeploying.
 
@@ -76,6 +76,7 @@ For architecture and conventions, see [AGENTS.md](./AGENTS.md).
 - Placeholders: `{{CURRENT_DATE}}` (ISO date) and `{{VERSION}}` (package version). Custom emoji come from the `get_emojis` tool, not a placeholder.
 - `LOG_LEVEL=debug` emits per-request prompt metrics.
 - Channel-specific behaviours are declared as profiles in `config/profiles.json` (copy `config/profiles.example.json`); each profile's instructions live in `config/profiles/<name>.md` and it may override the model.
+- **Channel history**: tag the bot and ask it to read recent messages (e.g. "look at the last 100 messages and list the spam"). The model calls `read_channel_history`, which only reads the channel or thread the mention was sent in, checks that both you and the bot have View Channel + Read Message History, and returns truncated messages with jump URLs. History reading is on by default (50 messages unless asked, hard cap 100). A profile may set `"readHistory": false` to disable it in that channel, or `"historyLimit"` (1–100) to lower the cap. Changing `profiles.json` still needs a restart. The bot already uses the Message Content intent; no new privileged intent is required. The bot role still needs Read Message History in channels you want it to inspect. An `apps` profile is optional — useful if you want channel-specific instructions for spam review.
 
 ### CI/CD
 

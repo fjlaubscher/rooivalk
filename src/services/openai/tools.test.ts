@@ -53,6 +53,15 @@ describe('tool description requirements', () => {
     );
   });
 
+  it('keeps channel-history scope, pagination, and read-only rules', () => {
+    const description = descriptionFor(TOOL_NAMES.READ_CHANNEL_HISTORY);
+    expect(description).toContain('current Discord channel or thread');
+    expect(description).toContain('you cannot target another channel');
+    expect(description).toContain('jump URLs');
+    expect(description).toContain('does not delete or moderate');
+    expect(description).toContain('raw URL');
+  });
+
   it('keeps lookup preference and URL placement in lookup_spotify', () => {
     const description = descriptionFor(TOOL_NAMES.LOOKUP_SPOTIFY);
     expect(description).toContain('prefer this over guessing');

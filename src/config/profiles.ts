@@ -1,4 +1,5 @@
 import {
+  CHANNEL_HISTORY_MAX_LIMIT,
   CONFIG_FILE_PROFILES,
   getProfileInstructionsPath,
 } from '../constants.ts';
@@ -11,6 +12,16 @@ const isNonEmptyString = (value: unknown): value is string =>
 
 const isOptionalString = (value: unknown): value is string | undefined =>
   value === undefined || typeof value === 'string';
+
+const isOptionalBoolean = (value: unknown): value is boolean | undefined =>
+  value === undefined || typeof value === 'boolean';
+
+const isOptionalHistoryLimit = (value: unknown): boolean =>
+  value === undefined ||
+  (typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= CHANNEL_HISTORY_MAX_LIMIT);
 
 /**
  * Validates a single parsed profile entry. Returns the typed profile, or `null`
@@ -35,6 +46,12 @@ export const parseProfile = (entry: unknown, index: number): Profile | null => {
   if (!isOptionalString(profile.roleId))
     problems.push('roleId must be a string');
   if (!isOptionalString(profile.model)) problems.push('model must be a string');
+  if (!isOptionalBoolean(profile.readHistory))
+    problems.push('readHistory must be a boolean');
+  if (!isOptionalHistoryLimit(profile.historyLimit))
+    problems.push(
+      `historyLimit must be an integer from 1 to ${CHANNEL_HISTORY_MAX_LIMIT}`,
+    );
 
   if (problems.length > 0) {
     console.warn(

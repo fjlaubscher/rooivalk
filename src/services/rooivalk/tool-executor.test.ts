@@ -311,6 +311,35 @@ describe('buildToolExecutor lookup_spotify', () => {
   });
 });
 
+describe('buildToolExecutor read_channel_history', () => {
+  it('returns a disabled error without fetching when the profile turns history off', async () => {
+    const fetch = vi.fn();
+    const message = createMockMessage({
+      channel: {
+        id: 'test-channel-id',
+        messages: { fetch },
+        isThread: vi.fn().mockReturnValue(false),
+      },
+    });
+    const execute = buildToolExecutor(
+      buildContext({
+        message,
+        channelHistory: { enabled: false, maxMessages: 100 },
+      }),
+    );
+
+    const result = await execute(TOOL_NAMES.READ_CHANNEL_HISTORY, {
+      limit: 100,
+      before: null,
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
+    expect(JSON.parse(result.output)).toEqual({
+      error: 'Channel history reading is disabled in this channel.',
+    });
+  });
+});
+
 describe('buildToolExecutor react', () => {
   it('reacts with unicode emoji', async () => {
     const react = vi.fn().mockResolvedValue(undefined);

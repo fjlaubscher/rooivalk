@@ -40,6 +40,15 @@ export const MAX_REFERENCED_EMBED_IMAGES = 2;
 
 export const DISCORD_MESSAGE_LIMIT = 2000;
 
+// Channel-history tool: Discord's fetch page size is 100, so one call never
+// asks for more than that. Content is clipped so a full page stays bounded.
+export const CHANNEL_HISTORY_DEFAULT_LIMIT = 50;
+export const CHANNEL_HISTORY_MAX_LIMIT = 100;
+export const CHANNEL_HISTORY_CONTENT_MAX_LENGTH = 400;
+export const CHANNEL_HISTORY_MAX_ATTACHMENTS = 5;
+export const CHANNEL_HISTORY_MAX_EMBEDS = 3;
+export const CHANNEL_HISTORY_EMBED_TEXT_MAX_LENGTH = 200;
+
 // OpenAI keeps stored responses for ~30 days. Anything older in our
 // conversation_responses table is dead weight and can be pruned.
 export const CONVERSATION_RESPONSE_TTL_MS = 30 * 24 * 60 * 60 * 1000;

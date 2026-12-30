@@ -4,5 +4,11 @@
     "channelId": "discord_channel_id",
     "roleId": "discord_role_id",
     "model": "gpt-6-astra"
+  },
+  {
+    "name": "apps",
+    "channelId": "discord_apps_channel_id",
+    "readHistory": true,
+    "historyLimit": 100
   }
 ]

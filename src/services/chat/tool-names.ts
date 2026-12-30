@@ -13,4 +13,5 @@ export const TOOL_NAMES = Object.freeze({
   QUERY_SQLITE: 'query_sqlite',
   DESCRIBE_SCHEMA: 'describe_schema',
   GENERATE_IMAGE: 'generate_image',
+  READ_CHANNEL_HISTORY: 'read_channel_history',
 });
