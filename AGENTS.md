@@ -100,7 +100,7 @@ Other files and directories follow standard Node.js/TypeScript project conventio
 | Add Discord command          | `services/discord/index.ts`              | Extend message/interaction handlers         |
 | Add OpenAI model support     | `services/openai/index.ts`               | Add model ID, update API payload/env vars   |
 | Add new chat tool            | `services/chat/tool-names.ts` + `services/openai/tools.ts` + `services/rooivalk/tool-executor.ts` | Add the tool name constant, the schema, and the executor case. |
-| Read channel history         | `services/discord/channel-history.ts`    | Tool is `read_channel_history`; global, current channel only; permission-checked. |
+| Read channel history         | `services/discord/channel-history.ts`    | Tool is `read_channel_history`; not profile-gated, current channel only, permission-checked; role-gatable via `tool-roles.json`. |
 | Enhance business logic       | `services/rooivalk/index.ts`             | Extend message/state handling               |
 | Modify thread behavior       | `services/rooivalk/helpers.ts`           | Update `isRooivalkThread`, `isReplyToRooivalk` functions |
 | Add Discord helper utility   | `services/discord/helpers.ts`            | Conversation-ref resolvers live here       |

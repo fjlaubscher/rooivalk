@@ -217,9 +217,13 @@ export const readChannelHistory = async (
 
   try {
     const fetched = await channel.messages.fetch({ limit, before });
-    const chronological = [...fetched.values()].sort(
-      (a, b) => a.createdTimestamp - b.createdTimestamp,
-    );
+    const chronological = [...fetched.values()].sort((a, b) => {
+      const byTime = a.createdTimestamp - b.createdTimestamp;
+      if (byTime !== 0) return byTime;
+      const aId = BigInt(a.id);
+      const bId = BigInt(b.id);
+      return aId < bId ? -1 : aId > bId ? 1 : 0;
+    });
     const messages = chronological.map(serializeMessage);
     const oldest = chronological[0];
 

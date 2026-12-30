@@ -48,7 +48,7 @@ When adding a new tool:
 2. Add the tool definition to `src/services/openai/tools.ts`
 3. Handle the name in `src/services/rooivalk/tool-executor.ts`
 
-`read_channel_history` is a global tool: it is available whenever Rooivalk is mentioned, in any channel or thread, for any user or profile. It lets the model fetch recent messages from the channel or thread the triggering mention was sent in. It never accepts a channel id. Guild reads require View Channel + Read Message History for both the requester and the bot. Caps, truncation, and pagination live in `src/services/discord/channel-history.ts`.
+`read_channel_history` is a global tool: it is not gated by profile or channel, so it is available by default whenever Rooivalk is mentioned, in any channel or thread. It still follows the normal role-based permissions in `config/tool-roles.json` — listing it under a role restricts it to holders of that role like any other tool. It lets the model fetch recent messages from the channel or thread the triggering mention was sent in. It never accepts a channel id. Guild reads require View Channel + Read Message History for both the requester and the bot. Caps, truncation, and pagination live in `src/services/discord/channel-history.ts`.
 
 ## MOTD Image Prompt
 

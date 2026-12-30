@@ -170,6 +170,34 @@ describe('readChannelHistory', () => {
     expect(result.messages[0]!.embeds[0]).toContain('App');
   });
 
+  it('orders same-millisecond messages by snowflake id', async () => {
+    const older = historyMessage({
+      id: '111111111111111111',
+      content: 'older',
+      createdTimestamp: 1_000,
+    });
+    const newer = historyMessage({
+      id: '222222222222222222',
+      content: 'newer',
+      createdTimestamp: 1_000,
+    });
+    // Discord returns newest first.
+    const fetched = new Collection([
+      [newer.id, newer],
+      [older.id, older],
+    ]);
+    const trigger = guildTrigger(async () => fetched);
+
+    const result = await readChannelHistory(trigger, {
+      limit: 2,
+      before: null,
+    });
+
+    if ('error' in result) throw new Error('expected history');
+    expect(result.messages.map((m) => m.content)).toEqual(['older', 'newer']);
+    expect(result.next_before).toBe('111111111111111111');
+  });
+
   it('truncates long message content', async () => {
     const long = 'x'.repeat(CHANNEL_HISTORY_CONTENT_MAX_LENGTH + 25);
     const msg = historyMessage({ content: long });
