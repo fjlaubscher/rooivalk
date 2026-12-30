@@ -5,6 +5,7 @@ import { TOOL_NAMES } from '../chat/tool-names.ts';
 import type { ImageService } from '../chat/index.ts';
 import { QUERY_SQLITE_SCHEMA } from '../openai/tools.ts';
 import { validateQuerySql } from './query-sqlite-guard.ts';
+import { readChannelHistory } from '../discord/channel-history.ts';
 import type DiscordService from '../discord/index.ts';
 import type MemoryService from '../memory/index.ts';
 import type { MemoryKind } from '../memory/index.ts';
@@ -334,6 +335,17 @@ export function buildToolExecutor(ctx: ToolExecutorContext): ToolExecutor {
               ? emojis.join('\n')
               : JSON.stringify({ note: 'No custom emojis available.' }),
         };
+      }
+      case TOOL_NAMES.READ_CHANNEL_HISTORY: {
+        try {
+          const result = await readChannelHistory(message, {
+            limit: args.limit,
+            before: args.before,
+          });
+          return { output: JSON.stringify(result) };
+        } catch (err) {
+          return errorOutput(err);
+        }
       }
       default:
         return {

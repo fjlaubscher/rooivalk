@@ -6,13 +6,18 @@
 
 A Discord bot powered by OpenAI. Responds to mentions and replies, threads its own conversations, and exposes tools the model can invoke directly.
 
+## v2.0.0
+
+The headline quality-of-life change for v2.0.0 is **channel history**. Mention Rooivalk in any channel or thread and ask it to read recent messages — for example, “look at the last 100 messages and list the spam” — instead of tagging it on each post. This is a global capability: it is not gated by profile or channel, so it is available by default for any user or profile. Like every tool, it is unrestricted unless explicitly listed under a role in `config/tool-roles.json`. The model calls `read_channel_history`, which only reads the channel or thread the mention was sent in, checks that both you and the bot can see that channel and read its history, and returns truncated messages with jump URLs. Default is 50 messages unless asked, hard cap 100 per call. The bot already uses the Message Content intent; no new privileged intent is required. The bot role still needs Read Message History in channels you want it to inspect.
+
 ## Features
 
 - **Chat & reasoning** via the OpenAI Responses API. Conversation continuity is handled server-side through `previous_response_id`; per-conversation ids live in SQLite (`conversation_responses`).
 - **Image generation** via OpenAI `gpt-image-1`, exposed as a slash command and as the `generate_image` function tool so the model can produce images inline.
 - **Threads**: replying to a bot message auto-creates a thread; the bot responds to everything inside threads it owns.
 - **Per-user memory** in SQLite — the model can `remember`, `recall`, and `forget` facts. Capped preference set is injected on every turn.
-- **Tools**: weather (Yr.no), Steam store lookups, ad-hoc SQLite querying of the bot's own data, sandboxed `run_bash` for log/source inspection, server-event lookup.
+- **Tools**: weather (Yr.no), Steam store lookups, ad-hoc SQLite querying of the bot's own data, sandboxed `run_bash` for log/source inspection, server-event lookup, and `read_channel_history` so a mention can ask about recent messages in the current channel or thread.
+- **Channel history**: mention the bot and ask about the channel as a whole. Not gated by profile or channel; role-gated only if listed in `config/tool-roles.json`. See [v2.0.0](#v200).
 - **Daily MOTD** with AI-generated city artwork; Peapix (Bing image of the day) as a fallback.
 - **Hot-reloadable config** — edit `config/*.md` or `config/tool-roles.json` and changes take effect without redeploying.
 
@@ -75,7 +80,7 @@ For architecture and conventions, see [AGENTS.md](./AGENTS.md).
 - `config/instructions.md` is the live system prompt. Hot-reloaded.
 - Placeholders: `{{CURRENT_DATE}}` (ISO date) and `{{VERSION}}` (package version). Custom emoji come from the `get_emojis` tool, not a placeholder.
 - `LOG_LEVEL=debug` emits per-request prompt metrics.
-- Channel-specific behaviours are declared as profiles in `config/profiles.json` (copy `config/profiles.example.json`); each profile's instructions live in `config/profiles/<name>.md` and it may override the model.
+- Channel-specific behaviours are declared as profiles in `config/profiles.json` (copy `config/profiles.example.json`); each profile's instructions live in `config/profiles/<name>.md` and it may override the model. Channel history is not a profile setting — it is on by default and only gated if listed in `config/tool-roles.json`.
 
 ### CI/CD
 

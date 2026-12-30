@@ -332,4 +332,28 @@ export const FUNCTION_TOOLS: OpenAI.Responses.Tool[] = [
       additionalProperties: false,
     },
   },
+  {
+    type: 'function',
+    name: TOOL_NAMES.READ_CHANNEL_HISTORY,
+    description:
+      'Read recent messages from the current Discord channel or thread. Always available when Rooivalk is talking in a channel or thread. Use when the user asks about the channel as a whole — summaries, spam review, what was posted, or finding a message. Only the channel this conversation is in can be read; you cannot target another channel. Returns author, timestamp, truncated content, attachment/embed metadata, message ids, and jump URLs. Default 50 messages, max 100. Pass `before` with `next_before` from a previous result to page further back. This tool only reads — it does not delete or moderate. When listing messages for the user, include the jump URL as a raw URL.',
+    strict: true,
+    parameters: {
+      type: 'object',
+      properties: {
+        limit: {
+          type: ['number', 'null'],
+          description:
+            'How many recent messages to fetch (1-100). Null = default of 50.',
+        },
+        before: {
+          type: ['string', 'null'],
+          description:
+            'Fetch messages older than this message id. Null = older than the message that triggered this turn. Use `next_before` from a previous call to paginate.',
+        },
+      },
+      required: ['limit', 'before'],
+      additionalProperties: false,
+    },
+  },
 ];

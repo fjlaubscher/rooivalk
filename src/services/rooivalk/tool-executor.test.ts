@@ -311,6 +311,33 @@ describe('buildToolExecutor lookup_spotify', () => {
   });
 });
 
+describe('buildToolExecutor read_channel_history', () => {
+  it('is available without any profile history settings', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Map());
+    const message = createMockMessage({
+      id: '999999999999999999',
+      guild: null,
+      member: null,
+      channel: {
+        id: 'dm-channel',
+        isThread: () => false,
+        isDMBased: () => true,
+        isTextBased: () => true,
+        messages: { fetch },
+      },
+    });
+    const execute = buildToolExecutor(buildContext({ message }));
+
+    const result = await execute(TOOL_NAMES.READ_CHANNEL_HISTORY, {
+      limit: 10,
+      before: null,
+    });
+
+    expect(fetch).toHaveBeenCalled();
+    expect(JSON.parse(result.output).returned).toBe(0);
+  });
+});
+
 describe('buildToolExecutor react', () => {
   it('reacts with unicode emoji', async () => {
     const react = vi.fn().mockResolvedValue(undefined);
