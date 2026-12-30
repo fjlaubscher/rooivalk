@@ -374,10 +374,10 @@ describe('EvalService', () => {
       expect(dump.exportedAt).toBeGreaterThan(0);
     });
 
-    it('seeds ~30 curated cases and stays idempotent', () => {
+    it('seeds ~28 curated cases and stays idempotent', () => {
       const inserted = evalService.seedIfEmpty();
-      expect(inserted).toBeGreaterThanOrEqual(30);
-      expect(SEED_EVAL_CASES.length).toBeGreaterThanOrEqual(30);
+      expect(inserted).toBeGreaterThanOrEqual(28);
+      expect(SEED_EVAL_CASES.length).toBeGreaterThanOrEqual(28);
       expect(evalService.listCases()).toHaveLength(SEED_EVAL_CASES.length);
       // Held-out stays the default; only explicit examples differ.
       expect(evalService.listHeldoutCases().length).toBeGreaterThan(25);

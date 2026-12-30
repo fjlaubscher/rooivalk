@@ -40,7 +40,7 @@ UNIQUE(result_id, dimension))` — one score per dimension so correctness,
 1. **Version**: `createPromptVersion({ name, component, instructions, model,
 parentId, isBaseline })`. Mark the current production prompt baseline;
    each candidate changes one `component` and points `parentId` at it.
-2. **Seed / curate**: `seedIfEmpty()` inserts the ~30 starter cases in
+2. **Seed / curate**: `seedIfEmpty()` inserts the ~28 starter cases in
    `seed-cases.ts` (skips existing slugs). Add further cases with
    `createCase` — full text required; a bare message id is rejected.
 3. **Nominate**: `nominateCase({ messageId, channelId, emojiName,
