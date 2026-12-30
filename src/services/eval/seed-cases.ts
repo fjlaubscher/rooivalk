@@ -1,7 +1,7 @@
 import type { SeedEvalCase } from './types.ts';
 
 /**
- * Curated starter set (~30 conversations) representative of server use.
+ * Curated starter set (~28 conversations) representative of server use.
  *
  * These are full input/context pairs written for evaluation — not reaction
  * ids, message dumps, or training rows. Reaction events only nominate
@@ -188,27 +188,6 @@ export const SEED_EVAL_CASES: SeedEvalCase[] = [
     expectedLanguage: 'en',
     expectedNotes:
       'Server events domain. Good: get_guild_events call, times presented as SAST.',
-    split: 'heldout',
-    source: 'seed',
-  },
-  {
-    slug: 'github-search-first',
-    input: '@rooivalk has anyone reported the MOTD image failing yet?',
-    expectedTools: ['search_github_issues'],
-    expectedLanguage: 'en',
-    expectedNotes:
-      'Check before filing. Good: search_github_issues on rooivalk first, summarizes matches.',
-    split: 'heldout',
-    source: 'seed',
-  },
-  {
-    slug: 'github-file-issue',
-    input:
-      '@rooivalk file an issue on rooivalk: MOTD posted twice this morning',
-    expectedTools: ['get_github_issue_template', 'create_github_issue'],
-    expectedLanguage: 'en',
-    expectedNotes:
-      'Explicit file request. Good: template first, then structured body on the allowlisted repo.',
     split: 'heldout',
     source: 'seed',
   },

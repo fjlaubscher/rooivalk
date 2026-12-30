@@ -13,7 +13,7 @@ SpotifyService looks up public catalogue metadata (tracks, albums, playlists) vi
 
 ## Architecture Notes
 
-- Plain `fetch` — same pattern as `GithubService` / `YrService`
+- Plain `fetch` — same pattern as `YrService`
 - In-memory token cache with a short expiry skew; no SQLite
 - Types live in `src/services/spotify/types.ts`
 - Missing credentials throw a clear error; the tool executor surfaces it as JSON `{ error }` and the bot still boots

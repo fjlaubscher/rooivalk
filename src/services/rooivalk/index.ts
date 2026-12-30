@@ -32,7 +32,6 @@ import type { ChatService, ImageService } from '../chat/index.ts';
 import OpenAIService from '../openai/index.ts';
 import DiscordService from '../discord/index.ts';
 import EmojiService from '../emoji/index.ts';
-import GithubService from '../github/index.ts';
 import MemoryService from '../memory/index.ts';
 import PeapixService from '../peapix/index.ts';
 import SteamService from '../steam/index.ts';
@@ -169,7 +168,6 @@ class Rooivalk {
   protected _memory: MemoryService;
   protected _steam: SteamService;
   protected _spotify: SpotifyService;
-  protected _github: GithubService;
   private _allowedAppIds: string[];
   private _allowedUserIds: string[];
   /**
@@ -190,7 +188,6 @@ class Rooivalk {
     memoryService?: MemoryService,
     steamService?: SteamService,
     emojiService?: EmojiService,
-    githubService?: GithubService,
     spotifyService?: SpotifyService,
   ) {
     this._config = config;
@@ -213,7 +210,6 @@ class Rooivalk {
     this._emoji =
       emojiService ??
       new EmojiService(process.env.ROOIVALK_DB_PATH ?? './data/rooivalk.db');
-    this._github = githubService ?? new GithubService(process.env.GITHUB_TOKEN);
     this._spotify =
       spotifyService ??
       new SpotifyService(
@@ -605,8 +601,6 @@ class Rooivalk {
       memory: this._memory,
       steam: this._steam,
       spotify: this._spotify,
-      github: this._github,
-      githubIssueTemplate: this._config.githubIssueTemplate,
       createThread: (msg, name) => this.createRooivalkThread(msg, name),
       toolRoles: this._config.toolRoles,
       allowedUserIds: this._allowedUserIds,

@@ -698,28 +698,6 @@ describe('OpenAIService', () => {
     });
   });
 
-  describe('github issue template', () => {
-    it('never appears in the instructions — served via the get_github_issue_template tool instead', async () => {
-      responsesCreateMock.mockResolvedValueOnce({
-        output_text: 'ok',
-        output: [],
-      });
-
-      await service.createResponse(
-        'test user',
-        'hi',
-        null,
-        null,
-        vi.fn() as any,
-      );
-
-      const callArgs = responsesCreateMock.mock.calls[0]![0];
-      expect(callArgs.instructions).not.toContain(
-        MOCK_CONFIG.githubIssueTemplate,
-      );
-    });
-  });
-
   describe('createImage', () => {
     it('returns base64 image on success', async () => {
       imagesGenerateMock.mockResolvedValueOnce({ data: [{ b64_json: 'img' }] });
