@@ -24,7 +24,13 @@ function historyMessage(
       url: string;
       contentType: string;
     }>;
-    embeds?: Array<{ title?: string; description?: string; url?: string }>;
+    embeds?: Array<{
+      title?: string;
+      description?: string;
+      url?: string;
+      image?: { url: string; content_type?: string };
+      thumbnail?: { url: string; content_type?: string };
+    }>;
   } = {},
 ) {
   const attachments = new Collection<
@@ -168,6 +174,217 @@ describe('readChannelHistory', () => {
       },
     ]);
     expect(result.messages[0]!.embeds[0]).toContain('App');
+  });
+
+  it('preserves an image-only embed with no title or description', async () => {
+    const msg = historyMessage({
+      content: '',
+      embeds: [
+        {
+          image: {
+            url: 'https://cdn.discordapp.com/attachments/channel/media/rooivalk_0.jpeg?ex=1',
+            content_type: 'image/jpeg',
+          },
+        },
+      ],
+    });
+    const trigger = guildTrigger(async () => new Collection([[msg.id, msg]]));
+
+    const result = await readChannelHistory(trigger, {
+      limit: 1,
+      before: null,
+    });
+
+    if ('error' in result) throw new Error('expected history');
+    expect(result.messages[0]!.images).toEqual([
+      {
+        url: 'https://cdn.discordapp.com/attachments/channel/media/rooivalk_0.jpeg?ex=1',
+        source: 'embed_image',
+        content_type: 'image/jpeg',
+      },
+    ]);
+    expect(result.messages[0]!.embeds[0]).toContain('[embed_image]');
+    expect(result.messages[0]!.embeds[0]).toContain('rooivalk_0.jpeg');
+  });
+
+  it('normalizes image attachments and embed thumbnails with their source', async () => {
+    const msg = historyMessage({
+      content: '',
+      attachments: [
+        {
+          name: 'shot.png',
+          url: 'https://cdn.example/shot.png',
+          contentType: 'image/png',
+        },
+        {
+          name: 'notes.txt',
+          url: 'https://cdn.example/notes.txt',
+          contentType: 'text/plain',
+        },
+      ],
+      embeds: [
+        {
+          title: 'Link',
+          thumbnail: {
+            url: 'https://cdn.example/thumb.webp',
+            content_type: 'image/webp',
+          },
+        },
+      ],
+    });
+    const trigger = guildTrigger(async () => new Collection([[msg.id, msg]]));
+
+    const result = await readChannelHistory(trigger, {
+      limit: 1,
+      before: null,
+    });
+
+    if ('error' in result) throw new Error('expected history');
+    expect(result.messages[0]!.images).toEqual([
+      {
+        url: 'https://cdn.example/thumb.webp',
+        source: 'embed_thumbnail',
+        content_type: 'image/webp',
+      },
+      {
+        url: 'https://cdn.example/shot.png',
+        source: 'attachment',
+        content_type: 'image/png',
+      },
+    ]);
+    expect(result.messages[0]!.attachments).toHaveLength(2);
+  });
+
+  it('leaves a text-only message with no images', async () => {
+    const msg = historyMessage({ content: 'just words' });
+    const trigger = guildTrigger(async () => new Collection([[msg.id, msg]]));
+
+    const result = await readChannelHistory(trigger, {
+      limit: 1,
+      before: null,
+    });
+
+    if ('error' in result) throw new Error('expected history');
+    expect(result.messages[0]!.content).toBe('just words');
+    expect(result.messages[0]!.embeds).toEqual([]);
+    expect(result.messages[0]!.attachments).toEqual([]);
+    expect(result.messages[0]!.images).toEqual([]);
+  });
+
+  it('loads an explicitly selected image for vision input', async () => {
+    const url = 'https://cdn.discordapp.com/attachments/c/m/rooivalk_0.jpeg';
+    const msg = historyMessage({
+      content: '',
+      embeds: [{ image: { url, content_type: 'image/jpeg' } }],
+    });
+    const trigger = guildTrigger(async () => new Collection([[msg.id, msg]]));
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'image/jpeg' }),
+      arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const onImageLoaded = vi.fn();
+
+    try {
+      const result = await readChannelHistory(trigger, {
+        limit: 1,
+        before: null,
+        inspectImage: { messageId: msg.id, url },
+        onImageLoaded,
+      });
+
+      if ('error' in result) throw new Error('expected history');
+      expect(result.inspected_image).toMatchObject({
+        message_id: msg.id,
+        url,
+        source: 'embed_image',
+        content_type: 'image/jpeg',
+        loaded: true,
+      });
+      expect(onImageLoaded).toHaveBeenCalledWith({
+        url,
+        source: 'embed_image',
+        contentType: 'image/jpeg',
+        dataUrl: `data:image/jpeg;base64,${Buffer.from([1, 2, 3]).toString('base64')}`,
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('reports a load failure without pretending the image was seen', async () => {
+    const url = 'https://cdn.example/missing.png';
+    const msg = historyMessage({
+      content: '',
+      embeds: [{ image: { url, content_type: 'image/png' } }],
+    });
+    const trigger = guildTrigger(async () => new Collection([[msg.id, msg]]));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        headers: new Headers(),
+      }),
+    );
+    const onImageLoaded = vi.fn();
+
+    try {
+      const result = await readChannelHistory(trigger, {
+        limit: 1,
+        before: null,
+        inspectImage: { messageId: msg.id, url },
+        onImageLoaded,
+      });
+
+      if ('error' in result) throw new Error('expected history');
+      expect(onImageLoaded).not.toHaveBeenCalled();
+      expect(result.inspected_image).toMatchObject({
+        url,
+        loaded: false,
+      });
+      expect(result.inspected_image?.error).toContain('404');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('refuses to inspect a URL that is not on the selected message', async () => {
+    const msg = historyMessage({
+      content: '',
+      embeds: [
+        {
+          image: {
+            url: 'https://cdn.example/real.png',
+            content_type: 'image/png',
+          },
+        },
+      ],
+    });
+    const trigger = guildTrigger(async () => new Collection([[msg.id, msg]]));
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    try {
+      const result = await readChannelHistory(trigger, {
+        limit: 1,
+        before: null,
+        inspectImage: {
+          messageId: msg.id,
+          url: 'https://evil.example/other.png',
+        },
+      });
+
+      expect(result).toEqual({
+        error:
+          'Selected image URL was not found on that message in this history output.',
+      });
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('orders same-millisecond messages by snowflake id', async () => {

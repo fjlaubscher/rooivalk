@@ -87,10 +87,17 @@ export type OpenAIResponse = {
   reacted?: boolean;
 };
 
+export type ToolVisionImage = {
+  url: string;
+  detail?: 'auto' | 'low' | 'high';
+};
+
 export type ToolExecutionResult = {
   output: string;
   createdThread?: ThreadChannel;
   base64Image?: string;
+  /** Images returned by a tool that the model should actually see this turn. */
+  visionImages?: ToolVisionImage[];
   /** True when this tool call successfully added an emoji reaction to the message. */
   reacted?: boolean;
   /**

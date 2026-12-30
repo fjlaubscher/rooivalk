@@ -336,6 +336,76 @@ describe('buildToolExecutor read_channel_history', () => {
     expect(fetch).toHaveBeenCalled();
     expect(JSON.parse(result.output).returned).toBe(0);
   });
+
+  it('passes an explicitly inspected history image as vision input', async () => {
+    const url = 'https://cdn.discordapp.com/attachments/c/m/rooivalk_0.jpeg';
+    const historyMessage = {
+      id: '111111111111111111',
+      content: '',
+      createdTimestamp: 1_700_000_000_000,
+      createdAt: new Date(1_700_000_000_000),
+      guildId: 'guild-id',
+      channelId: 'dm-channel',
+      author: {
+        id: 'author-id',
+        bot: true,
+        displayName: 'Rooivalk',
+        username: 'rooivalk',
+      },
+      attachments: new Map(),
+      embeds: [{ image: { url } }],
+    };
+    const message = createMockMessage({
+      id: '999999999999999999',
+      guild: null,
+      member: null,
+      channel: {
+        id: 'dm-channel',
+        isThread: () => false,
+        isDMBased: () => true,
+        isTextBased: () => true,
+        messages: {
+          fetch: vi
+            .fn()
+            .mockResolvedValue(new Map([[historyMessage.id, historyMessage]])),
+        },
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'image/jpeg' }),
+        arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+      }),
+    );
+
+    try {
+      const execute = buildToolExecutor(buildContext({ message }));
+      const result = await execute(TOOL_NAMES.READ_CHANNEL_HISTORY, {
+        limit: 10,
+        before: null,
+        inspect_message_id: historyMessage.id,
+        inspect_image_url: url,
+      });
+
+      expect(JSON.parse(result.output).messages[0].images).toEqual([
+        { url, source: 'embed_image', content_type: null },
+      ]);
+      expect(JSON.parse(result.output).inspected_image).toMatchObject({
+        loaded: true,
+      });
+      expect(result.visionImages).toEqual([
+        {
+          url: `data:image/jpeg;base64,${Buffer.from([1, 2, 3]).toString('base64')}`,
+          detail: 'auto',
+        },
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('buildToolExecutor react', () => {

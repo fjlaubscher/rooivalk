@@ -338,11 +338,31 @@ export function buildToolExecutor(ctx: ToolExecutorContext): ToolExecutor {
       }
       case TOOL_NAMES.READ_CHANNEL_HISTORY: {
         try {
+          const inspectMessageId = args.inspect_message_id;
+          const inspectImageUrl = args.inspect_image_url;
+          const wantsInspect =
+            (inspectMessageId !== null && inspectMessageId !== undefined) ||
+            (inspectImageUrl !== null && inspectImageUrl !== undefined);
+          const visionImages: Array<{
+            url: string;
+            detail?: 'auto' | 'low' | 'high';
+          }> = [];
           const result = await readChannelHistory(message, {
             limit: args.limit,
             before: args.before,
+            inspectImage: wantsInspect
+              ? {
+                  messageId: inspectMessageId,
+                  url: inspectImageUrl,
+                }
+              : null,
+            onImageLoaded: (loaded) => {
+              visionImages.push({ url: loaded.dataUrl, detail: 'auto' });
+            },
           });
-          return { output: JSON.stringify(result) };
+          return visionImages.length > 0
+            ? { output: JSON.stringify(result), visionImages }
+            : { output: JSON.stringify(result) };
         } catch (err) {
           return errorOutput(err);
         }
