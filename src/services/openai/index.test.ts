@@ -240,6 +240,107 @@ describe('OpenAIService', () => {
       });
     });
 
+    it('feeds a tool-returned vision image into the follow-up turn', async () => {
+      responsesCreateMock
+        .mockResolvedValueOnce({
+          id: 'resp-tool',
+          output_text: '',
+          output: [
+            {
+              type: 'function_call',
+              name: 'read_channel_history',
+              call_id: 'call-vision',
+              arguments: JSON.stringify({
+                limit: 1,
+                before: null,
+                inspect_message_id: '111111111111111111',
+                inspect_image_url: 'https://cdn.example/history.png',
+              }),
+            },
+          ],
+        })
+        .mockResolvedValueOnce({
+          id: 'resp-final',
+          output_text: 'It shows a helicopter.',
+          output: [],
+        });
+
+      const toolExecutor = Object.assign(
+        vi.fn().mockResolvedValue({
+          output: JSON.stringify({ inspected_image: { loaded: true } }),
+          visionImages: [{ url: 'data:image/png;base64,SEEN', detail: 'auto' }],
+        }),
+        { deniedMessage: () => null },
+      );
+
+      await service.createResponse(
+        'test user',
+        'what was in that image?',
+        null,
+        null,
+        toolExecutor as any,
+      );
+
+      const followUpInput = responsesCreateMock.mock.calls[1]![0].input;
+      const visionTurn = followUpInput.find(
+        (entry: any) => entry.role === 'user',
+      );
+      expect(visionTurn).toBeDefined();
+      expect(visionTurn.content).toContainEqual({
+        type: 'input_image',
+        image_url: 'data:image/png;base64,SEEN',
+        detail: 'auto',
+      });
+    });
+
+    it('does not add a vision turn when history inspection failed to load', async () => {
+      responsesCreateMock
+        .mockResolvedValueOnce({
+          id: 'resp-tool',
+          output_text: '',
+          output: [
+            {
+              type: 'function_call',
+              name: 'read_channel_history',
+              call_id: 'call-vision-fail',
+              arguments: JSON.stringify({
+                limit: 1,
+                before: null,
+                inspect_message_id: '111111111111111111',
+                inspect_image_url: 'https://cdn.discordapp.com/missing.png',
+              }),
+            },
+          ],
+        })
+        .mockResolvedValueOnce({
+          id: 'resp-final',
+          output_text: 'I could not load that image.',
+          output: [],
+        });
+
+      const toolExecutor = Object.assign(
+        vi.fn().mockResolvedValue({
+          output: JSON.stringify({
+            inspected_image: { loaded: false, error: 'HTTP 404' },
+          }),
+        }),
+        { deniedMessage: () => null },
+      );
+
+      await service.createResponse(
+        'test user',
+        'what was in that image?',
+        null,
+        null,
+        toolExecutor as any,
+      );
+
+      const followUpInput = responsesCreateMock.mock.calls[1]![0].input;
+      expect(followUpInput.some((entry: any) => entry.role === 'user')).toBe(
+        false,
+      );
+    });
+
     it('does not add an image turn when no tool generated one', async () => {
       responsesCreateMock
         .mockResolvedValueOnce({

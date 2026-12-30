@@ -256,6 +256,10 @@ class OpenAIService {
 
           const toolOutputs: OpenAI.Responses.ResponseInputItem[] = [];
           const iterationImages: string[] = [];
+          const iterationVisionImages: Array<{
+            url: string;
+            detail?: 'auto' | 'low' | 'high';
+          }> = [];
 
           for (const call of functionCalls) {
             if (call.type !== 'function_call') continue;
@@ -269,6 +273,9 @@ class OpenAIService {
             if (result.base64Image) {
               generatedImages.push(result.base64Image);
               iterationImages.push(result.base64Image);
+            }
+            if (result.visionImages?.length) {
+              iterationVisionImages.push(...result.visionImages);
             }
             if (result.reacted) {
               reacted = true;
@@ -286,20 +293,37 @@ class OpenAIService {
           // caption having never seen what it drew. Feed the pixels back as a
           // user turn so it can describe and iterate on its own output, and so
           // the image stays in the chain for later turns.
-          if (iterationImages.length > 0) {
+          if (iterationImages.length > 0 || iterationVisionImages.length > 0) {
+            const feedbackContent: OpenAI.Responses.ResponseInputContent[] = [];
+            if (iterationImages.length > 0) {
+              feedbackContent.push({
+                type: 'input_text',
+                text: 'Generated image(s), already attached to your Discord reply. Describe them from what you can actually see — do not invent details.',
+              });
+            }
+            if (iterationVisionImages.length > 0) {
+              feedbackContent.push({
+                type: 'input_text',
+                text: 'Image(s) loaded from the requested tool result for visual inspection. Describe only what is actually visible. If the tool result reports the image could not be loaded, say so — do not describe it.',
+              });
+            }
+            feedbackContent.push(
+              ...iterationImages.map((base64Image) => ({
+                type: 'input_image' as const,
+                image_url: `data:image/jpeg;base64,${base64Image}`,
+                detail: 'low' as const,
+              })),
+            );
+            feedbackContent.push(
+              ...iterationVisionImages.map((image) => ({
+                type: 'input_image' as const,
+                image_url: image.url,
+                detail: image.detail ?? ('auto' as const),
+              })),
+            );
             toolOutputs.push({
               role: 'user',
-              content: [
-                {
-                  type: 'input_text',
-                  text: 'Generated image(s), already attached to your Discord reply. Describe them from what you can actually see — do not invent details.',
-                },
-                ...iterationImages.map((base64Image) => ({
-                  type: 'input_image' as const,
-                  image_url: `data:image/jpeg;base64,${base64Image}`,
-                  detail: 'low' as const,
-                })),
-              ],
+              content: feedbackContent,
             });
           }
 

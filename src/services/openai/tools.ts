@@ -336,7 +336,7 @@ export const FUNCTION_TOOLS: OpenAI.Responses.Tool[] = [
     type: 'function',
     name: TOOL_NAMES.READ_CHANNEL_HISTORY,
     description:
-      'Read recent messages from the current Discord channel or thread. Always available when Rooivalk is talking in a channel or thread. Use when the user asks about the channel as a whole — summaries, spam review, what was posted, or finding a message. Only the channel this conversation is in can be read; you cannot target another channel. Returns author, timestamp, truncated content, attachment/embed metadata, message ids, and jump URLs. Default 50 messages, max 100. Pass `before` with `next_before` from a previous result to page further back. This tool only reads — it does not delete or moderate. When listing messages for the user, include the jump URL as a raw URL.',
+      'Read recent messages from the current Discord channel or thread. Always available when Rooivalk is talking in a channel or thread. Use when the user asks about the channel as a whole — summaries, spam review, what was posted, or finding a message. Only the channel this conversation is in can be read; you cannot target another channel. Returns author, timestamp, truncated content, attachment/embed metadata, normalized `images` with source type (embed_image, embed_thumbnail, attachment), message ids, and jump URLs. Default 50 messages, max 100. Pass `before` with `next_before` from a previous result to page further back. This tool only reads — it does not delete or moderate. When listing messages for the user, include the jump URL as a raw URL. A URL in `images` is only a finding, not something you can see. To actually view one image from a message in this result, pass its message id in `inspect_message_id` and its URL in `inspect_image_url`; the image is loaded as vision input for this turn using the same channel permissions and fetch limits. If the result reports the image could not be loaded, tell the user that rather than describing it.',
     strict: true,
     parameters: {
       type: 'object',
@@ -351,8 +351,18 @@ export const FUNCTION_TOOLS: OpenAI.Responses.Tool[] = [
           description:
             'Fetch messages older than this message id. Null = older than the message that triggered this turn. Use `next_before` from a previous call to paginate.',
         },
+        inspect_message_id: {
+          type: ['string', 'null'],
+          description:
+            'Optional. Message id from the returned history whose image you explicitly want to visually inspect. Must be paired with inspect_image_url. Null = do not inspect an image.',
+        },
+        inspect_image_url: {
+          type: ['string', 'null'],
+          description:
+            "Optional. Image URL copied from that message's normalized `images` list to load as vision input for this turn. Must be paired with inspect_message_id. Null = do not inspect an image.",
+        },
       },
-      required: ['limit', 'before'],
+      required: ['limit', 'before', 'inspect_message_id', 'inspect_image_url'],
       additionalProperties: false,
     },
   },

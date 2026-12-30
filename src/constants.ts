@@ -2,10 +2,14 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DiscordCommandParams, WeatherLocation } from './types.ts';
 
-export const ALLOWED_ATTACHMENT_CONTENT_TYPES = [
+export const IMAGE_ATTACHMENT_CONTENT_TYPES = [
   'image/png',
   'image/jpeg',
   'image/webp',
+];
+
+export const ALLOWED_ATTACHMENT_CONTENT_TYPES = [
+  ...IMAGE_ATTACHMENT_CONTENT_TYPES,
   'application/pdf',
   'text/plain',
   'text/markdown',
@@ -48,6 +52,9 @@ export const CHANNEL_HISTORY_CONTENT_MAX_LENGTH = 400;
 export const CHANNEL_HISTORY_MAX_ATTACHMENTS = 5;
 export const CHANNEL_HISTORY_MAX_EMBEDS = 3;
 export const CHANNEL_HISTORY_EMBED_TEXT_MAX_LENGTH = 200;
+// Cap for explicitly inspected history images fetched for vision input.
+export const CHANNEL_HISTORY_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+export const CHANNEL_HISTORY_IMAGE_FETCH_TIMEOUT_MS = 10_000;
 
 // OpenAI keeps stored responses for ~30 days. Anything older in our
 // conversation_responses table is dead weight and can be pruned.
