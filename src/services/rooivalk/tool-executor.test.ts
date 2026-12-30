@@ -377,7 +377,8 @@ describe('buildToolExecutor read_channel_history', () => {
         ok: true,
         status: 200,
         headers: new Headers({ 'content-type': 'image/jpeg' }),
-        arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer,
+        arrayBuffer: async () =>
+          Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]).buffer,
       }),
     );
 
@@ -398,7 +399,7 @@ describe('buildToolExecutor read_channel_history', () => {
       });
       expect(result.visionImages).toEqual([
         {
-          url: `data:image/jpeg;base64,${Buffer.from([1, 2, 3]).toString('base64')}`,
+          url: `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]).toString('base64')}`,
           detail: 'auto',
         },
       ]);

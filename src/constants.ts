@@ -54,6 +54,7 @@ export const CHANNEL_HISTORY_MAX_EMBEDS = 3;
 export const CHANNEL_HISTORY_EMBED_TEXT_MAX_LENGTH = 200;
 // Cap for explicitly inspected history images fetched for vision input.
 export const CHANNEL_HISTORY_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+export const CHANNEL_HISTORY_IMAGE_FETCH_TIMEOUT_MS = 10_000;
 
 // OpenAI keeps stored responses for ~30 days. Anything older in our
 // conversation_responses table is dead weight and can be pruned.
